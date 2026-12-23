@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { categories, money, type Catalog, type Category, type Flavor } from "@/lib/api";
+import { featured } from "@/lib/showcase";
 import { site } from "@/lib/site";
 import { storeName, type Store } from "@/lib/stores";
 import { Scoop } from "./Art";
 import CatalogError from "./CatalogError";
+import Hero from "./Hero";
 import Nota from "./Nota";
 import Pot from "./Pot";
 import Showcase from "./Showcase";
@@ -15,7 +17,7 @@ import StoreOptions from "./StoreOptions";
 
 const WEIGHT: Record<string, string> = { CUARTO: "un 1/4 kilo", MEDIO: "un 1/2 kilo", KILO: "1 kilo" };
 
-/** Sabores, pedido y mapa comparten lo elegido: se suma un sabor arriba o un local abajo y aparece en el pedido. */
+/** Portada, sabores, pedido y mapa comparten lo elegido: se suma un sabor arriba o un local abajo y aparece en el pedido. */
 type Props = { catalog: Catalog | null; stores: Store[] | null; start?: number; children: React.ReactNode };
 
 export default function HomeOrder({ catalog, stores: loaded, start, children }: Props) {
@@ -48,6 +50,13 @@ export default function HomeOrder({ catalog, stores: loaded, start, children }: 
       setStatus("");
       if (error?.field === "flavors") setError(null);
     }
+  }
+
+  /** Desde la portada: suma el sabor (si ya estaba, lo deja) y baja al pedido. */
+  function pickFromHero(id: number) {
+    if (!picked.includes(id)) toggle(flavors.find((f) => f.id === id)!);
+    document.getElementById("pedido")?.scrollIntoView();
+    flavorsTitle.current?.focus({ preventScroll: true });
   }
 
   function changeSize(code: string) {
@@ -93,6 +102,8 @@ export default function HomeOrder({ catalog, stores: loaded, start, children }: 
 
   return (
     <>
+      <Hero items={featured(flavors)} picked={picked} onPick={pickFromHero} />
+
       <section id="sabores" className="taste">
         <div className="wrap taste-head">
           <h2>¿De qué lo querés?</h2>
