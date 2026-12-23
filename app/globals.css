@@ -52,12 +52,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .menu a[aria-current] { color: var(--frambuesa); text-decoration: underline wavy var(--rosa) 2px; text-underline-offset: .5em; }
 .menu-button { display: none; }
 
-@media (min-width: 60rem) {
+@media (min-width: 69rem) {
   .menu { position: static; display: flex; gap: clamp(.8rem, 1.7vw, 2rem); width: auto; height: auto; padding: 0; border: 0; background: none; overflow: visible; }
   .menu a { display: block; padding-block: .75rem; white-space: nowrap; }
 }
 @media (min-width: 60rem) and (max-width: 71.99rem) { .header-row { gap: 1rem; } .menu a { font-size: .78rem; letter-spacing: 0; } }
-@media (max-width: 59.99rem) {
+@media (max-width: 68.99rem) {
   .menu-button { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: var(--algodon); color: var(--tinta); font-weight: 700; cursor: pointer; }
   .menu { position: fixed; inset: 5rem 0 auto; width: 100%; max-height: calc(100dvh - 5rem); margin: 0; padding: .5rem 1.25rem 1.5rem; border: 0; background: #fff; overflow: auto; }
   .menu::backdrop { background: rgb(86 10 47 / .35); margin-top: 5rem; }
@@ -223,6 +223,28 @@ input:is([type="radio"], [type="checkbox"]) { width: 1.2rem; height: 1.2rem; mar
 @media (min-width: 36rem) { .two { grid-template-columns: 1fr 1fr; } }
 .job-form { padding-block: 3rem 5rem; }
 .job-form > .button { margin-top: 1rem; }
+
+/* Abrí tu franquicia: el formulario es una carta, con su sobre y su estampilla */
+.franchise { background: var(--algodon); padding-block: clamp(2.5rem, 6vw, 5rem); }
+.franchise-grid { display: grid; gap: 3.5rem; }
+.franchise h1 { font-size: clamp(2.6rem, 6vw, 5rem); }
+.franchise .lead { margin-top: 1.25rem; font-size: 1.3rem; line-height: 1.45; max-width: 30ch; }
+.franchise ol { display: grid; gap: .9rem; margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: paso; }
+.franchise ol li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .9rem; align-items: center; max-width: 42ch; counter-increment: paso; }
+.franchise ol li::before { content: counter(paso); display: grid; place-items: center; height: 2.4rem; border-radius: 50%; background: var(--frambuesa); color: #fff; font: 1.15rem/1 var(--display); }
+.letter-wrap { position: relative; }
+.letter { padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem); border: .7rem solid transparent; border-radius: .5rem; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(-45deg, var(--rosa) 0 1.1rem, #fff 1.1rem 2.2rem, var(--chicle) 2.2rem 3.3rem, #fff 3.3rem 4.4rem) border-box; }
+.letter h2 { margin: 2.25rem 0 1.25rem; font-size: 1.7rem; }
+.letter > .button { margin-top: 1rem; }
+.letter > .field:first-child > :is(label, .hint) { padding-right: 5rem; }
+.letter-done { padding-block: 5rem; }
+.letter-done h2 { margin: 0 5rem 1rem 0; font-size: 2.2rem; }
+.stamp { position: absolute; z-index: 1; top: -1.5rem; right: 1.5rem; width: 5.75rem; padding: .55rem; rotate: 5deg; background: radial-gradient(circle at center, transparent .22rem, #fff .24rem) -.35rem -.35rem / .7rem .7rem; filter: drop-shadow(0 2px 3px rgb(86 10 47 / .25)); }
+.stamp img { padding: .3rem .3rem 0; background: var(--sello, #ffd95e); }
+@media (min-width: 60rem) {
+  .franchise-grid { grid-template-columns: 1fr 1.25fr; gap: 5rem; align-items: start; }
+  .franchise-text { position: sticky; top: 7rem; }
+}
 
 /* Pedido */
 .order { display: grid; gap: 2.5rem; padding-block: 3rem 5rem; }

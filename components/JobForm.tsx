@@ -4,21 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { post } from "@/lib/api";
 import type { Store } from "@/lib/stores";
 import Field, { checkForm } from "./Field";
+import PdfField from "./PdfField";
 import StoreOptions from "./StoreOptions";
-
-const MAX_BYTES = 5 * 1024 * 1024;
-
-function cvProblem(file: File | undefined) {
-  if (!file) return "";
-  if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) return "El CV tiene que ser un archivo PDF";
-  if (file.size > MAX_BYTES) return "El CV supera los 5 MB";
-  return "";
-}
 
 export default function JobForm({ stores }: { stores: Store[] }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
-  const [cvError, setCvError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const inFlight = useRef(false); // el estado llega tarde para frenar un doble clic
@@ -37,7 +28,6 @@ export default function JobForm({ stores }: { stores: Store[] }) {
     setSending(false);
     if (result.ok) return setDone(true);
     setErrors(result.errors);
-    setCvError(result.errors.cv ?? "");
     setError(result.message);
   }
 
@@ -65,19 +55,7 @@ export default function JobForm({ stores }: { stores: Store[] }) {
       <Field label="Teléfono" name="phone" type="tel" autoComplete="tel" pattern="[0-9+\(\)\-\s]{8,30}" maxLength={30} hint="Con código de área" error={errors.phone}
         data-missing="Ingresá un teléfono" data-invalid="Ingresá un teléfono válido, con código de área" />
       <Field as="textarea" label="Contanos sobre vos" name="message" rows={5} maxLength={2000} hint="Qué te gustaría hacer, tu experiencia y qué horarios tenés" error={errors.message} data-missing="Contanos algo sobre vos" />
-      <div className="field">
-        <label htmlFor="cv">CV</label>
-        <p id="cv-hint" className="hint">En PDF, hasta 5 MB</p>
-        <input id="cv" name="cv" type="file" accept="application/pdf,.pdf" required
-          aria-invalid={cvError ? true : undefined} aria-describedby={cvError ? "cv-hint cv-error" : "cv-hint"}
-          onInvalid={(e) => { e.preventDefault(); setCvError(cvProblem(e.currentTarget.files?.[0]) || "Adjuntá tu CV en PDF"); }}
-          onChange={(e) => {
-            const problem = cvProblem(e.target.files?.[0]);
-            e.target.setCustomValidity(problem);
-            setCvError(problem);
-          }} />
-        {cvError && <p id="cv-error" className="error">{cvError}</p>}
-      </div>
+      <PdfField label="CV" name="cv" subject="El CV" hint="En PDF, hasta 5 MB" missing="Adjuntá tu CV en PDF" error={errors.cv} />
       <p className="hint">Usamos tus datos sólo para evaluar tu postulación.</p>
       <p role="alert" className="error">{error}</p>
       <button type="submit" className="button" disabled={sending}>{sending ? "Enviando…" : "Enviar postulación"}</button>
