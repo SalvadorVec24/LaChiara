@@ -1,21 +1,25 @@
-import type { Metadata } from "next"
-import "./globals.css"
-import Navbar from "@/components/layout/Navbar"
-import Footer from "@/components/layout/Footer"
+import type { Metadata, Viewport } from "next";
+import { Albert_Sans, Bagel_Fat_One } from "next/font/google";
+import "./globals.css";
+
+const body = Albert_Sans({ subsets: ["latin"], variable: "--font-body" });
+const display = Bagel_Fat_One({ subsets: ["latin"], weight: "400", variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: "La Chiara — Heladería Artesanal",
-  description: "Heladería artesanal desde 1985. Los mejores helados de la Patagonia.",
-}
+  title: { default: "La Chiara, la diferencia helada", template: "%s | La Chiara" },
+  description: "Heladería La Chiara. Conocé nuestros sabores y armá tu pedido.",
+  openGraph: { siteName: "La Chiara", locale: "es_AR", type: "website" },
+};
+
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es-AR" data-scroll-behavior="smooth" className={`${body.variable} ${display.variable}`}>
       <body>
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <a className="skip" href="#contenido">Ir al contenido</a>
+        {children}
       </body>
     </html>
-  )
+  );
 }

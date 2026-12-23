@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# La Chiara: sitio web
 
-## Getting Started
+Next.js 16 y React 19, con CSS propio. Los sabores y tamaños salen del backend (`lachiara-backend`).
 
-First, run the development server:
+## Levantar en desarrollo
+
+Con el backend corriendo en `http://localhost:8080`:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Las variables están explicadas en `.env.example`. Para revisar antes de subir: `npm run lint`, `npm run typecheck` y `npm run build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Dónde está cada cosa
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Qué | Dónde |
+|---|---|
+| Páginas del sitio | `app/(sitio)/` |
+| Panel de franquicias (`/panel`) y administración (`/administracion`) | `app/panel/`, `app/administracion/`, `components/panel/` |
+| Menú y datos de contacto | `lib/site.ts` (lo que está en `null` no se muestra) |
+| Mis puntos (clientes) | `app/(sitio)/mis-puntos/`, `components/MemberArea.tsx` |
+| Comunicación con el backend | `lib/api.ts`, `lib/catalog.ts`, `lib/session.ts` (con ingreso) |
+| Ilustraciones | `components/Art.tsx` |
+| Armado del pedido | `components/OrderBuilder.tsx` |
+| Colores y estilos | `app/globals.css` |
 
-## Learn More
+## Antes de publicar
 
-To learn more about Next.js, take a look at the following resources:
+- Completar dirección, horarios e Instagram en `lib/site.ts`, y `NEXT_PUBLIC_WHATSAPP`.
+- Revisar el texto de "Quiénes somos" con la heladería.
+- Definir `NEXT_PUBLIC_API_URL` y `API_URL` antes del build: quedan fijas. El panel llega al backend por `/api/v1/…` del mismo sitio (`next.config.ts`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Página de inicio
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Pedido por WhatsApp** (`components/HomeOrder.tsx`): arma el mensaje y abre WhatsApp. No pasa por el backend ni queda guardado. Usa el WhatsApp que cada dueño carga en el panel y, si falta, `NEXT_PUBLIC_WHATSAPP`.
+- **Locales**: salen del backend y se editan en `/administracion/locales`. Los cargados son un listado de 2021, a confirmar antes de publicar.
+- **Mapa** (`components/StoreMap.tsx`): Leaflet con imágenes de OpenStreetMap, sin clave. Con mucho tráfico hay que pasar a un proveedor propio.
+- **Notas** (`components/Nota.tsx`): datos que faltan. Se ven con `npm run dev`, no en producción.
+- **Sabores**: las 8 fotos de `assets/sabores/` son ilustrativas, generadas con IA (Higgsfield), con el logo agregado. Para usar una real, reemplazar el archivo: 720 × 900, fondo transparente. Qué sabores se destacan y sus colores están en `lib/showcase.ts`. El diseño parte de "Smoothie Slider" de motionsites.ai.
+- **Pote del pedido**: `components/Pot.tsx` lo muestra y `lib/tub-scene.ts` lo dibuja en 3D (WebGL2, sin librerías). El color sale del catálogo; las vetas y los trozos, del nombre del sabor en `lib/tub-flavors.ts`. Sin WebGL2 queda el dibujo simple.
+- **Portada**: parte de "Wild Pill" de motionsites.ai. El cucurucho (`assets/cucurucho.webp`) es un modelo 3D propio. La letra de los títulos es Bagel Fat One, de Google Fonts.
