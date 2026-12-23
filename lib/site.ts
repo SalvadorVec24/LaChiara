@@ -13,5 +13,6 @@ export const nav = [
   { href: "/nuestros-sabores", label: "Nuestros sabores" },
   { href: "/#pedido", label: "Realizar un pedido" },
   { href: "/mis-puntos", label: "Mis puntos" },
+  { href: "/franquicias", label: "Abrí tu franquicia" },
   { href: "/equipo", label: "Sumate a nuestro equipo" },
 ];
