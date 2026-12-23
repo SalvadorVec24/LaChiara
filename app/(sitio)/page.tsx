@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Wave } from "@/components/Art";
-import Hero from "@/components/Hero";
 import HomeOrder from "@/components/HomeOrder";
 import Nota from "@/components/Nota";
 import { getCatalog, getStores } from "@/lib/catalog";
@@ -11,7 +10,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div>
-      <Hero />
       <HomeOrder key={String(sabor)} catalog={catalog} stores={stores} start={Number(sabor) || undefined}>
         <section id="quienes-somos" className="story">
           <Wave />

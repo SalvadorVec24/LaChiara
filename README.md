@@ -40,4 +40,4 @@ Las variables están explicadas en `.env.example`. Para revisar antes de subir: 
 - **Notas** (`components/Nota.tsx`): datos que faltan. Se ven con `npm run dev`, no en producción.
 - **Sabores**: las 8 fotos de `assets/sabores/` son ilustrativas, generadas con IA (Higgsfield), con el logo agregado. Para usar una real, reemplazar el archivo: 720 × 900, fondo transparente. Qué sabores se destacan y sus colores están en `lib/showcase.ts`. El diseño parte de "Smoothie Slider" de motionsites.ai.
 - **Pote del pedido**: `components/Pot.tsx` lo muestra y `lib/tub-scene.ts` lo dibuja en 3D (WebGL2, sin librerías). El color sale del catálogo; las vetas y los trozos, del nombre del sabor en `lib/tub-flavors.ts`. Sin WebGL2 queda el dibujo simple.
-- **Portada**: parte de "Wild Pill" de motionsites.ai. El cucurucho (`assets/cucurucho.webp`) es un modelo 3D propio. La letra de los títulos es Bagel Fat One, de Google Fonts.
+- **Portada** (`components/Hero.tsx`): los sabores de `lib/showcase.ts` pasan en arco; tocar uno lo suma al pedido. Parte de "Reelmark" de motionsites.ai. La letra de los títulos es Bagel Fat One, de Google Fonts.
