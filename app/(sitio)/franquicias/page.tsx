@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import bananita from "@/assets/sabores/bananita.webp";
 import FranchiseForm from "@/components/FranchiseForm";
 import Nota from "@/components/Nota";
 
@@ -24,7 +22,6 @@ export default function Franquicias() {
           <Nota>falta sumar qué se necesita para abrir: inversión, medidas del local y qué incluye la franquicia.</Nota>
         </div>
         <div className="letter-wrap">
-          <span className="stamp" aria-hidden="true"><Image src={bananita} alt="" sizes="6rem" /></span>
           <FranchiseForm />
         </div>
       </div>

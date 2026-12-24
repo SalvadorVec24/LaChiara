@@ -282,23 +282,81 @@ input:is([type="radio"], [type="checkbox"]) { width: 1.2rem; height: 1.2rem; mar
   @keyframes sway { 0% { rotate: -5deg; } 25% { rotate: 6deg; } 50% { rotate: 0deg; } 75% { rotate: 3deg; } }
 }
 
-/* Abrí tu franquicia: el formulario es una carta, con su sobre y su estampilla */
-.franchise { background: var(--algodon); padding-block: clamp(2.5rem, 6vw, 5rem); }
+/* Abrí tu franquicia: se escribe en una hoja y después se la ve entrar al sobre */
+.franchise { overflow: clip; background: var(--algodon); padding-block: clamp(2.5rem, 6vw, 5rem); }
 .franchise-grid { display: grid; gap: 3.5rem; }
 .franchise h1 { font-size: clamp(2.6rem, 6vw, 5rem); }
 .franchise .lead { margin-top: 1.25rem; font-size: 1.3rem; line-height: 1.45; max-width: 30ch; }
 .franchise ol { display: grid; gap: .9rem; margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: paso; }
 .franchise ol li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .9rem; align-items: center; max-width: 42ch; counter-increment: paso; }
 .franchise ol li::before { content: counter(paso); display: grid; place-items: center; height: 2.4rem; border-radius: 50%; background: var(--frambuesa); color: #fff; font: 1.15rem/1 var(--display); }
-.letter-wrap { position: relative; }
-.letter { padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem); border: .7rem solid transparent; border-radius: .5rem; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(-45deg, var(--rosa) 0 1.1rem, #fff 1.1rem 2.2rem, var(--chicle) 2.2rem 3.3rem, #fff 3.3rem 4.4rem) border-box; }
+.letter-wrap { min-width: 0; }
+.letter { padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem); border-radius: .3rem; background: #fff; box-shadow: 0 1.2rem 2.2rem -1.2rem rgb(86 10 47 / .35); }
 .letter h2 { margin: 2.25rem 0 1.25rem; font-size: 1.7rem; }
+.letter textarea { padding-block: .3rem; line-height: 2rem; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--algodon) 0 2rem) 0 .3rem local, #fff; }
 .letter > .button { margin-top: 1rem; }
-.letter > .field:first-child > :is(label, .hint) { padding-right: 5rem; }
-.letter-done { padding-block: 5rem; }
-.letter-done h2 { margin: 0 5rem 1rem 0; font-size: 2.2rem; }
-.stamp { position: absolute; z-index: 1; top: -1.5rem; right: 1.5rem; width: 5.75rem; padding: .55rem; rotate: 5deg; background: radial-gradient(circle at center, transparent .22rem, #fff .24rem) -.35rem -.35rem / .7rem .7rem; filter: drop-shadow(0 2px 3px rgb(86 10 47 / .25)); }
-.stamp img { padding: .3rem .3rem 0; background: var(--sello, #ffd95e); }
+.letter-done { padding-block: clamp(1rem, 8vw, 6rem); }
+.letter-done h2 { margin: 0 0 1rem; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.letter-done .button { margin-top: 1.5rem; }
+.stamp { display: block; padding: .5rem; border: 0; background: radial-gradient(circle at center, transparent .19rem, #fff .21rem) -.3rem -.3rem / .6rem .6rem; filter: drop-shadow(0 2px 3px rgb(86 10 47 / .25)); }
+.stamp img { width: 100%; padding: .3rem .3rem 0; background: var(--sello); pointer-events: none; }
+
+/* El sobre. Todo se mide en cqw: el ancho de la escena. */
+.post { container-type: inline-size; width: min(100%, 31rem); margin-inline: auto; }
+.post-scene { position: relative; height: 124cqw; }
+.post-top { position: absolute; z-index: 2; inset: 0 0 auto; display: grid; justify-items: center; text-align: center; }
+.post-top h2 { font-size: clamp(1.7rem, 8cqw, 2.5rem); }
+.stamps { display: flex; gap: 4cqw; margin-top: 4cqw; }
+.stamps .stamp { width: 17cqw; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: rotate .2s, opacity .2s; }
+.stamps .stamp:nth-child(odd) { rotate: -4deg; }
+.stamps .stamp:nth-child(even) { rotate: 3deg; }
+.stamps .stamp:hover { rotate: 0deg; }
+.stamps .stamp[data-drag] { z-index: 3; cursor: grabbing; }
+.stamps .stamp[aria-pressed="true"] { opacity: .25; }
+.env { position: absolute; inset: 62cqw 0 0; transform-style: preserve-3d; }
+[data-packed] .env { transform: perspective(200cqw) rotateY(180deg); }
+.env > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.env-back { background: #930846; border-radius: 0 0 1.5cqw 1.5cqw; }
+.env-flap { position: absolute; inset: 0 0 auto; height: 38cqw; background: var(--rosa); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transform: perspective(160cqw) rotateX(180deg); }
+.env-pocket { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top right, var(--chicle) 50%, transparent 0) left / 50.2% 100% no-repeat, linear-gradient(to top left, var(--chicle) 50%, transparent 0) right / 50.2% 100% no-repeat; }
+.env-pocket::after { content: ""; position: absolute; inset: 22cqw 0 0; border-radius: inherit; background: #ffa9cf; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.paper { position: absolute; left: 8cqw; top: -62cqw; width: 84cqw; }
+.paper-fold { position: relative; height: 29cqw; overflow: hidden; background: #fff; }
+.paper-fold p { position: absolute; inset: 0; height: 87cqw; padding: 6cqw; translate: 0 calc(var(--i) * -29cqw); font-size: 3.6cqw; line-height: 6cqw; white-space: pre-line; overflow: hidden; overflow-wrap: anywhere; }
+.env-front { display: grid; padding: 6cqw; border: 2.4cqw solid transparent; border-radius: 1.5cqw; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(-45deg, var(--rosa) 0 4cqw, #fff 4cqw 8cqw, var(--chicle) 8cqw 12cqw, #fff 12cqw 16cqw) border-box; transform: rotateY(180deg); }
+.env-from { max-width: 48cqw; font-size: 3.5cqw; line-height: 1.35; overflow-wrap: anywhere; }
+.env-to { justify-self: center; align-self: end; font-size: 3.9cqw; line-height: 1.4; }
+.env-to strong { display: block; font: 400 8.5cqw/1.15 var(--display); color: var(--rosa); }
+.env-slot { position: absolute; top: 4cqw; right: 4cqw; width: 19cqw; aspect-ratio: 1 / 1.2; border: 2px dashed var(--chicle); }
+.env-slot:has(.stamp) { border-color: transparent; }
+.env-slot .stamp { position: absolute; inset: 0 0 auto; rotate: 3deg; }
+.postmark { position: absolute; right: 9cqw; top: 6cqw; width: 34cqw; max-width: none; color: var(--tinta); rotate: -12deg; opacity: 0; }
+.post-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; margin-top: 1.75rem; }
+.post-actions[inert] { visibility: hidden; }
+.link-button { min-height: 3.25rem; padding: 0 1.25rem; border: 0; background: none; color: var(--frambuesa); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.post .error { margin-top: 1rem; text-align: center; }
+[data-leaving] :is(.post-top, .post-actions) { visibility: hidden; }
+[data-leaving] .postmark { opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  /* pack: la hoja se dobla en tres, baja al sobre y se cierra la solapa. Suma 3,3 s, igual que PACKING. */
+  .paper { animation: slip .75s 1.75s cubic-bezier(.5, 0, .3, 1) both; }
+  .paper-fold:nth-child(3) { transform-origin: top; animation: fold-up .55s .55s ease-in-out both; }
+  .paper-fold:nth-child(1) { transform-origin: bottom; animation: fold-down .55s 1.1s ease-in-out both; }
+  .paper-fold:nth-child(odd) p { animation: hide-ink .01s .82s both; }
+  .paper-fold:nth-child(1) p { animation-delay: 1.37s; }
+  .env { transition: transform .75s cubic-bezier(.5, 0, .2, 1); }
+  .env-flap { animation: shut .6s 2.55s ease-in-out both; }
+  .post-top > * { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  [data-leaving] .postmark { animation: thump .28s ease-in both; }
+  [data-leaving] .env { animation: fly 1.15s .5s cubic-bezier(.6, -.15, .8, .5) forwards; }
+  @keyframes slip { to { transform: translateY(35cqw); } }
+  @keyframes fold-up { to { transform: perspective(160cqw) rotateX(180deg); background: var(--merengue); } }
+  @keyframes fold-down { to { transform: perspective(160cqw) rotateX(-180deg); background: var(--merengue); } }
+  @keyframes hide-ink { to { opacity: 0; } }
+  @keyframes shut { from { transform: perspective(160cqw) rotateX(180deg); z-index: 0; } 49% { z-index: 0; } 50% { z-index: 2; } to { transform: perspective(160cqw) rotateX(0deg); z-index: 2; } }
+  @keyframes thump { from { opacity: 0; scale: 1.8; } }
+  @keyframes fly { to { transform: perspective(200cqw) rotateY(180deg) translate(-130vw, -90vh) rotate(-14deg) scale(.45); } }
+}
 @media (min-width: 60rem) {
   .franchise-grid { grid-template-columns: 1fr 1.25fr; gap: 5rem; align-items: start; }
   .franchise-text { position: sticky; top: 7rem; }

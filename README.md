@@ -21,7 +21,7 @@ Las variables están explicadas en `.env.example`. Para revisar antes de subir: 
 | Panel de franquicias (`/panel`) y administración (`/administracion`) | `app/panel/`, `app/administracion/`, `components/panel/` |
 | Menú y datos de contacto | `lib/site.ts` (lo que está en `null` no se muestra) |
 | Mis puntos (clientes) | `app/(sitio)/mis-puntos/`, `components/MemberArea.tsx` |
-| Abrí tu franquicia | `app/(sitio)/franquicias/`, `components/FranchiseForm.tsx`. La carta le llega por mail al dueño (`NOTIFY_FRANCHISES_TO` en el backend) |
+| Abrí tu franquicia | `app/(sitio)/franquicias/`, `components/FranchiseForm.tsx` (la hoja) y `components/Envelope.tsx` (el sobre y la estampilla). La carta le llega por mail al dueño (`NOTIFY_FRANCHISES_TO` en el backend) |
 | Comunicación con el backend | `lib/api.ts`, `lib/catalog.ts`, `lib/session.ts` (con ingreso) |
 | Ilustraciones | `components/Art.tsx` |
 | Armado del pedido | `components/OrderBuilder.tsx` |
