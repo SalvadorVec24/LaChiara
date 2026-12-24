@@ -5,21 +5,20 @@ import { getStores } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Sumate a nuestro equipo",
-  description: "Dejanos tu CV para trabajar en La Chiara.",
+  description: "Contanos quién sos y dejanos tu CV para trabajar en La Chiara.",
 };
 
 export default async function Equipo() {
   const stores = await getStores();
 
   return (
-    <div>
-      <section className="page-head">
+    <section className="team">
+      {stores ? <JobForm stores={stores} /> : (
         <div className="wrap">
           <h1>Sumate a nuestro equipo</h1>
-          <p>Dejanos tus datos y tu CV. Los tenemos en cuenta cuando se abre un puesto.</p>
+          <CatalogError what="el formulario" />
         </div>
-      </section>
-      <div className="wrap narrow">{stores ? <JobForm stores={stores} /> : <CatalogError what="el formulario" />}</div>
-    </div>
+      )}
+    </section>
   );
 }
