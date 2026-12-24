@@ -36,13 +36,14 @@ float tub(vec3 p){
 }
 // porción a la que pertenece un punto y distancia a la más cercana
 int slot(vec2 p,out float edge){
-  vec2 q=p+(N(p*.42+.3).xy-.5)*.20+(N(p*.9).xy-.5)*.05;
+  vec2 q=p+.055*sin(p.yx*4.2+vec2(1.,2.6))+.018*sin(p.yx*9.+.7);
   float a=atan(q.y,q.x), r=length(q), best=1e3; int id=0;
   for(int i=0;i<n;i++){
     float d=abs(mod(a-wedge[i].x+PI,2.*PI)-PI)-wedge[i].y;
     if(d<best){best=d;id=i;}
   }
-  edge=n<2?1.:r*sin(min(-best,1.5));
+  float w=max(wedge[id].y,.01); // se aplana hacia el medio de la porción: ahí no queda un quiebre
+  edge=n<2?1.:r*sin(min(w*sin(clamp(-best/w,0.,1.)*PI*.5),1.5));
   edge=max(edge,0.);
   return id;
 }
@@ -54,20 +55,24 @@ vec2 flake(vec2 p,int i){ // trozos: máscara y relieve
   d+=(N(p*.09).z-.5)*.10; float m=step(.34,h.w)*smoothstep(.03,-.03,d);
   return vec2(m,m*mix(.030,.020,f));
 }
+// pliegues de espátula: arcos anchos, de lomo redondo, que se recuestan uno sobre otro. Sin ruido fino, que lo vuelve seco
 float relief(vec2 p,int i){
-  float s=wedge[i].z; vec2 q=rot(s*2.4)*p+s*3.7; vec2 w=N(q*.22).yx-.5;
-  float a=N((q+w*.55)*vec2(.20,.62)).x; float v=abs(2.*a-1.); float fold=1.-1.7*sqrt(v*v+.012);
-  float b=N((q-w*.4)*vec2(.5,1.35)+.4).y;
-  float tear=N(q*.75+w*.2).z;
-  return .125*fold+.085*(b-.5)+.040*(tear-.5)*(.45+.55*N(q*.3+.7).y)+.009*(N(q*1.6).w-.5);
+  float s=wedge[i].z; vec2 q=rot(s*2.4)*p;
+  vec2 w=vec2(sin(q.y*2.3+s*3.1),sin(q.x*2.7+s*1.7+sin(q.y*1.9)));
+  float u=length(q+w*.19-vec2(1.5,.35))*2.55+.20*w.y+s;
+  u+=.085*sin(u*2.*PI);
+  float v=sin(u*PI), fold=sqrt(v*v+.030);
+  float soft=sin(q.x*3.1+w.y*1.3+s)*sin(q.y*2.6+w.x+s*2.);
+  float comb=sin(u*2.*PI*4.+w.x*2.)*smoothstep(.25,.8,fold)*(.5+.5*sin(q.x*3.7+q.y*2.9+s)); // estrías finas que deja la espátula
+  return .150*(fold-.62)*(.80+.30*w.x)+.050*soft+.0042*comb;
 }
 float ice(vec2 p,out int id,out float edge){
   float r=length(p); id=slot(p,edge);
   float y=mix(T-.12,H-.13,level), full=smoothstep(.0,.7,level);
   float seam=1.-smoothstep(0.,.22,edge);
   float h=y+full*(.17*(1.-r*r*.95)+wedge[id].w*smoothstep(0.,.3,edge)*(1.-r*.7));
-  h+=relief(p,id)*mix(.45,1.,1.-seam)*(.35+.65*full)-.105*seam*seam*full;
-  h-=.17*smoothstep(.66,1.,r)*full*(.55+.6*N(p*.6).x); // baja contra la pared
+  h+=relief(p,id)*mix(.45,1.,1.-seam)*(1.-.85*smoothstep(.62,.98,r))*(.35+.65*full)-.105*seam*seam*full;
+  h-=.17*smoothstep(.62,1.,r)*full*(.85+.25*sin(p.x*4.+p.y*3.)); // baja contra la pared
   return h;
 }
 vec2 cream(vec3 p){ // distancia y sabor
@@ -78,7 +83,7 @@ vec2 cream(vec3 p){ // distancia y sabor
   }
   for(int i=0;i<n;i++) if(ball[i].w>0.){
     vec3 q=p-ball[i].xyz; float b=length(q*vec3(1,1.12,1))-ball[i].w;
-    if(b<.2) b+=(N(q.xy*.55+q.z*.3+wedge[i].z).z-.5)*.13+(N(q.xz*.3+q.y*.25).x-.5)*.10;
+    if(b<.2) b+=.030*sin(q.y*17.+3.*sin(q.x*4.+wedge[i].z))+.025*sin(q.x*6.+q.z*5.);
     if(p.y<H) b=max(b,inside);
     b*=.7; if(b<d) id=i; d=smin(d,b,.10);
   }
@@ -106,14 +111,16 @@ void main(){
   float k=shade(p+nn*.012,l);
   float ao=clamp(.30+map(p+nn*.05)/.05*.34+map(p+nn*.16)/.16*.42,0.,1.);
   if(isCream){
-    int i=int(c.y+.5); vec2 q=p.xz; float tone=N(q*.33+wedge[i].z).y; vec3 b=lin(base[i]);
-    float spec=.10;
-    if(mixins[i].x>.5){vec2 w=rot(wedge[i].z)*q; w+=(N(w*.25).xy-.5)*.9; float v=abs(N(w*vec2(.18,.42)+wedge[i].z).y-.5); float m=smoothstep(.040,.018,v); b=mix(b,lin(ripple[i]),m*.92); spec+=.35*m;}
+    int i=int(c.y+.5); vec2 q=p.xz;
+    nn=normalize(nn+vec3(N(q*.9).w-.5,0,N(q*.9+.37).w-.5)*.13); // grano apenas visible, del frío
+    float tone=N(q*.33+wedge[i].z).y; vec3 b=lin(base[i]);
+    float spec=.24;
+    if(mixins[i].x>.5){vec2 w=rot(wedge[i].z)*q; float z=wedge[i].z, v=abs(sin(w.y*3.3+1.3*sin(w.x*2.1+z)+.5*sin(w.x*4.7)+z)); float m=smoothstep(.24,.13,v+.16*smoothstep(-.2,-.9,sin(w.x*2.7+w.y*1.9+z*2.))); b=mix(b,lin(ripple[i]),m*.92); spec+=.35*m;}
     if(mixins[i].y>.5){vec2 m=flake(q,i); vec2 dx=flake(q+vec2(.008,0),i),dz=flake(q+vec2(0,.008),i); nn=normalize(nn-vec3(dx.y-m.y,0,dz.y-m.y)/.008*.45); b=mix(b,lin(bits[i])*(.8+.5*tone),m.x); spec+=.12*m.x;}
-    b*=.90+.22*tone; float nl=dot(nn,l), wrap=clamp((nl+.30)/1.30,0.,1.);
+    b*=.96+.08*tone; float nl=dot(nn,l), wrap=clamp((nl+.45)/1.45,0.,1.); // la luz se mete en la crema
     vec3 deep=b*mix(b/(max(max(b.r,b.g),b.b)+.001),vec3(1),.45); b=mix(deep,b,smoothstep(.05,.70,ao));
-    col=b*(wrap*mix(.52,1.,k)*vec3(1.04,1.,.95)*1.02+(.55+.45*nn.y)*(.25+.75*ao)*vec3(.46,.45,.48));
-    vec3 h=normalize(l-rd); col+=spec*(.55*pow(max(dot(nn,h),0.),26.)+.25*pow(max(dot(nn,h),0.),6.))*k*ao;
+    col=b*(wrap*mix(.62,1.,k)*vec3(1.04,1.,.95)*1.02+(.55+.45*nn.y)*(.25+.75*ao)*vec3(.46,.45,.48));
+    vec3 h=normalize(l-rd); col+=spec*(.42*pow(max(dot(nn,h),0.),34.)+.22*pow(max(dot(nn,h),0.),7.))*k*ao;
   } else {
     float nl=max(dot(nn,l),0.); vec3 b=vec3(.90,.885,.89);
     float r=length(p.xz); bool outside=r>wall(p.y)-T*.5&&p.y<H-.05;
